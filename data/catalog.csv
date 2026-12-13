@@ -1,0 +1,101 @@
+ID,Title,Category,Tags,Minutes,Question,Answer
+1,Binary search,Searching,binary|search|sorted|array|halve,3,"Find 7 in [1, 3, 5, 7, 9]. Which values do you probe using the lower middle?",5 then 7. Discard the left half including 5 after the first comparison.
+2,Lower bound,Searching,binary|search|sorted|array|duplicates,4,"Where is the lower bound of 3 in [1, 3, 3, 5]?",Index 1. Keep the first position whose value is at least 3.
+3,Upper bound,Searching,binary|search|sorted|array|duplicates,4,"Where is the upper bound of 3 in [1, 3, 3, 5]?",Index 3. The first value strictly greater than 3 is 5.
+4,Linear search,Searching,search|array|scan|unsorted,2,"How many comparisons find 6 in [8, 1, 6, 3]?",Three. Check each value from the left until the first match.
+5,Rotated array search,Searching,binary|search|array|sorted|pivot,6,"In [6, 7, 1, 2, 3], which side of 1 should you search for 7?",Left. The sorted right side ranges from 1 to 3 and cannot contain 7.
+6,Two pointers,Arrays,sorted|array|pair|search,4,"Find a pair summing to 8 in [1, 3, 5, 9] using both ends.",1 + 9 is too high. Move right inward. 1 + 5 is too low. Move left inward to get 3 + 5.
+7,Sliding window,Arrays,array|sum|scan|window,4,"Find the largest sum of two adjacent values in [3, 1, 6, 2].","8. The window sums are 4, 7 and 8. Drop the outgoing value and add the next."
+8,Prefix sums,Arrays,array|sum|range|prefix,3,"Prefix totals are [0, 2, 7, 8]. What is the sum of the last two elements?",8 - 2 = 6. Subtract the total before the range from the total through its end.
+9,Dynamic array,Arrays,array|memory|resize|capacity,3,An array doubles when full. What happens on the fifth insert at capacity 4?,"Allocate 8 slots, copy 4 values, append the fifth and release the old buffer."
+10,Bubble sort,Sorting,sort|array|swap|stable,2,"Run one left-to-right ascending pass on [3, 2, 1].","[2, 1, 3]. Swap 3 with 2 and then with 1. The largest value reaches the end."
+11,Insertion sort,Sorting,sort|array|stable|sorted,3,"Insert 3 into the sorted prefix [1, 4, 6].","Shift 6 and 4 right. Place 3 at index 1 to get [1, 3, 4, 6]."
+12,Selection sort,Sorting,sort|array|swap|minimum,2,"What is the first ascending selection step for [4, 3, 1, 2]?","Swap the minimum 1 with the first value 4 to get [1, 3, 4, 2]."
+13,Merge sort,Sorting,sort|array|stable|recursion|divide,5,"Merge [2, 6] and [1, 5] in ascending order.","[1, 2, 5, 6]. Repeatedly take the smaller front value and copy any remainder."
+14,Quick sort,Sorting,sort|array|pivot|recursion|divide,5,Why is choosing the first pivot risky on sorted distinct input?,It leaves one empty side at every step. The comparisons add up to O(n^2).
+15,Heap sort,Sorting,sort|array|heap|max|binary,5,Which heap puts the largest value at the end of the array first?,"A max heap. Swap its root with the last element, shrink the heap and sift down."
+16,Stack,Linear,stack|lifo|push|pop,2,"Push A, push B, pop, then push C. What is on top?","C. The pop removed B, so A remains below C."
+17,Queue,Linear,queue|fifo|enqueue|dequeue,2,"Enqueue A and B, dequeue once and enqueue C. Who is next?",B. A left first and C joined behind B.
+18,Circular queue,Linear,queue|fifo|array|wrap,3,"With five slots, where does the rear index go after index 4?",Index 0. Compute (4 + 1) modulo 5.
+19,Balanced brackets,Linear,stack|lifo|push|pop|parsing,4,Why does ([)] fail a bracket check?,The first closing parenthesis sees [ on top of the stack. The pair does not match.
+20,Singly linked list,Linear,linked|list|pointer|next,3,How do you insert X after A without losing the rest of the list?,Set X.next to A.next first. Then set A.next to X.
+21,Doubly linked list,Linear,linked|list|pointer|next|history,4,Remove B from A <-> B <-> C. Which links change?,Set A.next to C and C.prev to A before freeing B.
+22,Cycle detection,Linear,linked|list|pointer|cycle,5,How can two pointers detect a loop without storing visited nodes?,Move one by one link and the other by two. Meeting implies a cycle. Stop at null.
+23,Binary search tree,Trees,binary|search|tree|bst|ordered,4,"Insert 8, 3, 10 and 6 into a BST. Where is 6?",Right child of 3. It is less than 8 but greater than 3.
+24,AVL rotations,Trees,binary|tree|bst|avl|balance|rotation,5,"Insert 30, 20 and 10 into an AVL tree. How do you rebalance?",Rotate right at 30. The new root is 20 with children 10 and 30.
+25,Inorder traversal,Trees,binary|tree|bst|traversal|sorted,3,"Visit a tree with root 5, left child 2 and right child 9 in order.","2, 5, 9. Inorder visits left subtree, root and right subtree."
+26,Level order traversal,Trees,binary|tree|queue|traversal|bfs,4,Which structure lets you visit tree nodes level by level?,A queue. Remove the front node and enqueue its children in order.
+27,Max heap,Trees,binary|tree|heap|max|priority,3,"Insert 9 into the max heap [7, 4, 6]. What is the new array?","[9, 7, 6, 4]. Append 9 and swap it upward past 4 and 7."
+28,Min heap,Trees,binary|tree|heap|min|priority,3,"Remove the minimum from [2, 4, 3, 9]. What remains?","[3, 4, 9]. Move 9 to the root and swap it with the smaller child 3."
+29,Trie,Trees,tree|prefix|search|text,4,Which nodes can cat and car share in a trie?,The root and the path c then a. They branch at t and r.
+30,Hash table,Hashing,hash|collision|bucket|lookup,3,"Which keys collide under key modulo 5 among 7, 12 and 14?",7 and 12 both map to bucket 2. The key 14 maps to bucket 4.
+31,Separate chaining,Hashing,hash|collision|bucket|linked|list,4,Keys 7 and 12 share a bucket. How can both be stored?,Keep a chain in that bucket and compare full keys while walking the chain.
+32,Linear probing,Hashing,hash|collision|bucket|array,4,A key hashes to 3. Slots 3 and 4 are full in a five-slot table. Where next?,Probe slot 0. Increment the position modulo the table capacity.
+33,Load factor,Hashing,hash|bucket|resize|capacity,2,What is the load factor for 6 keys and 8 buckets?,6 / 8 = 0.75. Divide the number of keys by the number of buckets.
+34,Breadth first search,Graphs,graph|bfs|queue|traversal|shortest|path,5,Why does BFS find a shortest path in an unweighted graph?,Its queue visits vertices in layers of increasing edge count. Mark them when enqueued.
+35,Depth first search,Graphs,graph|dfs|stack|traversal|recursion,5,How do you prevent DFS from looping around a cycle?,Mark each vertex before exploring its neighbors. Skip previously visited vertices.
+36,Dijkstra,Graphs,graph|shortest|path|heap|weighted,6,"A to B costs 7, A to C costs 2 and C to B costs 3. Which route wins?",A to C to B costs 5. Relaxing the edge from C improves the distance to B from 7 to 5.
+37,Topological sort,Graphs,graph|sort|queue|dag|cycle,6,A must precede B and C. B must precede C. Give a valid order.,"A, B, C. Repeatedly remove a vertex with no incoming edges and update its neighbors."
+38,Union find,Graphs,graph|cycle|sets|tree,5,"Join A with B, then B with C. How do you check whether A and C connect?",Compare their set representatives. Both now belong to the same component.
+39,Edit distance,Strings,text|search|spelling|dp,5,How many single-character edits change serch to search?,"One. Insert a after e. Each insertion, deletion or substitution costs one."
+40,Jaccard similarity,Strings,text|search|sets|similarity,3,"Compare {tree, heap} and {heap, sort}. What is their similarity?",1 / 3. One shared tag divided by three distinct tags in the union.
+41,Big O notation,Analysis,complexity|time|asymptotic|growth,3,How does 3n squared plus 8n grow asymptotically?,Theta(n^2). The quadratic term dominates for large n.
+42,Space complexity,Analysis,complexity|space|memory|array,3,How much extra space does reversing an array with two indices need?,O(1). Reuse the same two indices and a temporary value for every swap.
+43,Amortized analysis,Analysis,array|resize|capacity|complexity,5,Why can appending to a doubling array be constant time on average?,"The total copying over n appends is O(n), so the amortized cost is O(1) per append."
+44,Logarithmic growth,Analysis,log|complexity|halve|time,3,How many exact halvings take 64 to 1?,"Six. The sequence is 32, 16, 8, 4, 2, 1. This is log base two of 64."
+45,Nested loops,Analysis,loop|time|complexity|iteration,3,An outer loop runs n times and an inner loop always runs 5 times. What is the growth?,Theta(n). There are 5n inner iterations.
+46,Recursion,Techniques,recursion|stack|base|function,3,What prevents factorial from calling itself forever for nonnegative integers?,A base case such as factorial(0) = 1 and reducing n by one on every call.
+47,Tail recursion,Techniques,recursion|stack|function|tail,4,Is return n * fact(n - 1) a tail call?,No. Multiplication is still pending after the recursive call returns.
+48,Backtracking,Techniques,recursion|dfs|search|pruning,4,"After a partial choice fails, what must happen before trying another choice?","Undo the change to restore the previous state, then explore another branch."
+49,N queens,Techniques,recursion|backtracking|chess|pruning,7,"Can queens at (1, 2) and (3, 4) coexist?","No. Both coordinates differ by 2, so the queens share a diagonal."
+50,Divide and conquer,Techniques,divide|recursion|merge|sort,4,What are the three phases in merge sort?,"Divide the array, recursively sort the halves, then merge the sorted halves."
+51,Dynamic programming,Techniques,dp|memoization|tabulation|recursion,5,Why store the solutions to smaller Fibonacci problems?,Repeated calls request the same subproblems. Reusing answers reduces the work to linear time.
+52,Memoization,Techniques,dp|cache|recursion|top,4,What happens when a recursive call asks for a result already in the cache?,Return the stored result immediately without solving its subproblems again.
+53,Tabulation,Techniques,dp|bottom|array|fibonacci,4,Fill Fibonacci entries 2 through 5 starting from 0 and 1.,"1, 2, 3 and 5. Each entry is the sum of the preceding two entries."
+54,Longest common subsequence,Techniques,dp|lcs|text|sequence,7,Find a longest common subsequence of ABCD and ACBD.,ACD or ABD. Each has length 3 and preserves relative order in both strings.
+55,Longest increasing subsequence,Techniques,dp|lis|array|sequence,7,"Give a longest strictly increasing subsequence of [3, 1, 2, 5, 4].","One answer is [1, 2, 4]. Its length is 3. The elements need not be adjacent."
+56,Knapsack,Techniques,dp|weight|optimization|choice,7,"Capacity is 4. Items (weight,value) are (3,5), (2,3), (2,4). Use each at most once. Best value?",Take both weight-2 items for value 7. The weight-3 item would leave only 1 unit free.
+57,Coin change,Techniques,dp|greedy|optimization|minimum,5,"Make 6 using the fewest coins of values 1, 3 and 4.",Use 3 + 3. Taking 4 first leaves 2 and needs two extra 1 coins.
+58,Greedy algorithms,Techniques,greedy|optimization|choice|local,4,What extra argument is needed after choosing the locally best option?,"Show that some optimal solution contains that choice, often by an exchange argument."
+59,Interval scheduling,Techniques,greedy|interval|sort|time,5,"Choose the most nonoverlapping intervals from [1,4), [2,3), [3,5).","Take [2,3) then [3,5). The earliest finishing choice leaves room for another interval."
+60,Kadane algorithm,Arrays,array|sum|maximum|dp,5,"What is the largest contiguous sum in [-2, 4, -1, 3, -6]?","6 from [4, -1, 3]. At each step either extend the previous segment or restart."
+61,Difference array,Arrays,array|range|prefix|sum,5,How can you add 5 to indices 2 through 4 with two difference array edits?,Add 5 at index 2 and subtract 5 at index 5 if present. Prefix sums recover the values.
+62,Matrix transpose,Arrays,array|matrix|row|column,3,Where does the value at row 2 and column 4 move after transposition?,Row 4 and column 2. Transposition exchanges the two indices.
+63,Sparse matrix,Arrays,matrix|memory|space|sparse,4,How can a matrix with very few nonzero values be represented compactly?,"Store a row, column and value triple for each nonzero entry plus the matrix dimensions."
+64,Dutch national flag,Arrays,array|partition|pivot|pointers,5,Why inspect the current position again after swapping a 2 with the unclassified right end?,The new value at the current position has not yet been classified.
+65,Deque,Linear,queue|double|ends|fifo,3,"Push 2 at the back, 1 at the front and 3 at the back. Pop the front. What remains?","[2, 3]. A deque supports insertion and deletion at either end."
+66,Monotonic stack,Linear,stack|next|greater|array,5,"Find the next greater value to the right for each element of [2, 1, 4].","[4, 4, none]. The 4 resolves both smaller entries waiting on the stack."
+67,Postfix evaluation,Linear,stack|postfix|expression|pop,4,Evaluate the postfix expression 5 2 - 3 *.,"9. Pop 2 then 5, compute 5 minus 2 and multiply the result by 3."
+68,Reverse a linked list,Linear,linked|list|pointer|reverse,4,Which pointer must be saved before changing current.next?,Save the original next pointer so you can continue along the unprocessed suffix.
+69,Middle of a linked list,Linear,linked|list|pointer|slow|fast,4,Find the middle of A to B to C to D to E with slow and fast pointers.,"C. While fast moves four links, slow moves two links from A."
+70,LRU cache,Hashing,cache|hash|linked|list|history,5,"Capacity is 2. Access A, B, A then insert C. Which key is evicted?",B. A was used more recently. A hash table and doubly linked list support quick updates.
+71,Double hashing,Hashing,hash|collision|probe|bucket,5,Start at slot 2 with step 3 in a table of size 7. Give the next three slots.,"5, 1, 4. Add 3 modulo 7 each time."
+72,Rehashing,Hashing,hash|resize|bucket|capacity,4,A key has hash value 13. Its table grows from 8 to 16 buckets. Where does it move?,From bucket 5 to bucket 13. Recompute the index using the new capacity.
+73,Counting sort,Sorting,sort|integer|array|frequency,4,"What frequency array represents [2, 0, 2, 1] for keys 0 to 2?","[1, 1, 2]. Write one 0, one 1 and two 2s."
+74,Radix sort,Sorting,sort|digit|stable|integer,5,Why do least-significant-digit passes need a stable sort?,Equal current digits must retain the order established by earlier digit passes.
+75,Bucket sort,Sorting,sort|bucket|range|distribution,4,"With ten equal buckets covering [0, 1), where does 0.73 go?",Bucket 7 using floor(10 times 0.73). Sort within buckets before concatenation.
+76,Stable sorting,Sorting,sort|stable|order|duplicates,3,Two records have equal keys. What does stability preserve?,Their original relative order. This is useful when sorting by multiple fields in stages.
+77,Priority queue,Trees,heap|priority|queue|max,4,"Insert priorities 4, 9 and 1 into a max-priority queue. Which is removed first?",9. A max heap keeps the greatest priority at its root.
+78,Heapify,Trees,heap|tree|array|build,4,At which index does bottom-up heap construction start in a zero-based array of 8 values?,"Index 3, the last internal node. Indices 4 through 7 are leaves."
+79,Preorder traversal,Trees,tree|traversal|dfs|root,3,A has children B and C. B has left child D. Give the preorder.,"A, B, D, C. Visit each root before its left and right subtrees."
+80,Postorder traversal,Trees,tree|traversal|dfs|root,3,A has children B and C. B has left child D. Give the postorder.,"D, B, C, A. Process both subtrees before their parent."
+81,Tree height,Trees,tree|height|balance|recursion,3,"Using node count, what is the height of a root with two leaf children?",2. An empty tree has height 0 and each nonempty tree adds 1 to its tallest child.
+82,AVL balance factor,Trees,avl|tree|balance|height|rotation,4,The left height is 4 and right height is 2. Is the node balanced?,"No. Left minus right is 2, outside the allowed range from -1 to 1."
+83,Red black tree,Trees,tree|balance|rotation|ordered,5,Can a red node have a red child in a valid red-black tree?,"No. Red nodes must have black children, including black null leaves."
+84,Segment tree,Trees,tree|range|sum|query,7,"What is stored at the root of a sum segment tree over [2, 4, 1, 3]?",10. Each internal node stores the sum of the two child intervals.
+85,Fenwick tree,Trees,tree|prefix|sum|bit|range,7,Which indices are visited by a one-based prefix query at 7?,"7, 6, 4. Subtract the lowest set bit until the index reaches zero."
+86,Lowest common ancestor,Trees,tree|ancestor|lca|path,5,A has children B and C. B has children D and E. What is the LCA of D and E?,B. It is the deepest node that lies on both paths from the root.
+87,Adjacency list,Graphs,graph|list|edges|sparse,3,How many neighbor entries store four undirected edges without loops?,Eight. Each edge appears at both endpoints.
+88,Adjacency matrix,Graphs,graph|matrix|edges|space,3,How many cells does a full adjacency matrix for five vertices need?,25. There is one cell for each ordered pair of vertices.
+89,Minimum spanning tree,Graphs,graph|tree|mst|weighted,4,How many edges are in a spanning tree of a connected graph with 9 vertices?,8. Every tree on n vertices has exactly n minus 1 edges.
+90,Kruskal algorithm,Graphs,graph|mst|greedy|sort|union,5,"A triangle has edge weights 1, 2 and 5. Which weights does Kruskal select?",1 and 2. Adding the last edge would close a cycle.
+91,Prim algorithm,Graphs,graph|mst|greedy|heap,5,Which edge does Prim choose when adding one vertex to its current tree?,The lightest edge connecting a visited vertex to an unvisited vertex.
+92,Bellman Ford,Graphs,graph|shortest|path|negative|weighted,7,How many full relaxation passes suffice for five vertices without negative cycles?,Four. A simple shortest path can use at most four edges.
+93,Floyd Warshall,Graphs,graph|shortest|path|dp|matrix,7,A to B costs 8. Going through C costs 2 plus 3. What is the updated distance?,5. Compare the existing distance with the sum of distances through the intermediate vertex.
+94,Bipartite graph,Graphs,graph|bfs|color|cycle,4,Can a triangle be colored using two colors with different colors at adjacent vertices?,"No. Its three edges form an odd cycle, so a third color is required."
+95,Connected components,Graphs,graph|dfs|bfs|traversal,4,"Vertices A and B are linked, C and D are linked and E is isolated. How many components?",Three. Start a fresh traversal at every still-unvisited vertex.
+96,Palindrome,Strings,text|pointers|reverse|scan,3,Is level a palindrome?,"Yes. The outer letters match, then the inner pair matches, leaving the center letter."
+97,Anagrams,Strings,text|frequency|hash|count,3,Are listen and silent anagrams?,Yes. Their character counts are identical despite the different order.
+98,KMP pattern matching,Strings,text|prefix|pattern|search|kmp,7,What is the longest proper prefix of ABAB that is also a suffix?,AB. Its length 2 tells KMP how much of a match can be reused after a mismatch.
+99,Rabin Karp,Strings,text|hash|pattern|search|rolling,5,Why compare characters after a rolling hash matches the pattern hash?,Two different strings can have the same hash. A direct comparison rejects a collision.
+100,Huffman coding,Strings,text|heap|greedy|compression|tree,5,"Frequencies are 2, 3 and 8. Which weights merge first in Huffman coding?",2 and 3. Insert their sum 5 back into the min heap before merging it with 8.

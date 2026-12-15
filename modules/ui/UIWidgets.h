@@ -33,9 +33,9 @@ inline void rect(sf::RenderTarget& target, sf::FloatRect box, sf::Color fill) {
 
 inline void rounded(sf::RenderTarget& target, sf::FloatRect box, sf::Color fill,
                     float r = 12, sf::Color stroke = sf::Color::Transparent) {
-    constexpr int segments = 5;
-    constexpr float quarter = 1.570796327f;
-    r = std::fmin(r, std::fmin(box.width, box.height) / 2);
+    const int segments = 5;
+    const float quarter = 1.570796327f;
+    r = fmin(r, fmin(box.width, box.height) / 2);
     const sf::Vector2f centers[] = {{box.width - r, r}, {box.width - r, box.height - r},
                                    {r, box.height - r}, {r, r}};
     sf::ConvexShape shape(4 * (segments + 1));
@@ -43,8 +43,8 @@ inline void rounded(sf::RenderTarget& target, sf::FloatRect box, sf::Color fill,
     for (int corner = 0; corner < 4; ++corner)
         for (int step = 0; step <= segments; ++step) {
             const float a = quarter * (corner - 1 + static_cast<float>(step) / segments);
-            shape.setPoint(point++, {centers[corner].x + r * std::cos(a),
-                                     centers[corner].y + r * std::sin(a)});
+            shape.setPoint(point++, {centers[corner].x + r * cosf(a),
+                                     centers[corner].y + r * sinf(a)});
         }
     shape.setPosition(box.left, box.top);
     shape.setFillColor(fill);
@@ -69,10 +69,10 @@ inline void segment(sf::RenderTarget& target, sf::Vector2f from, sf::Vector2f to
                     sf::Color fill, float width = 1) {
     const float x = to.x - from.x;
     const float y = to.y - from.y;
-    sf::RectangleShape shape({std::sqrt(x * x + y * y), width});
+    sf::RectangleShape shape({sqrtf(x * x + y * y), width});
     shape.setOrigin(0, width / 2);
     shape.setPosition(from);
-    shape.setRotation(std::atan2(y, x) * 57.29577951f);
+    shape.setRotation(atan2(y, x) * 57.29577951f);
     shape.setFillColor(fill);
     target.draw(shape);
 }
@@ -90,11 +90,11 @@ inline void text(sf::RenderTarget& target, const sf::Font& font, const char* con
     sf::Text label(content, font, size);
     char clipped[320];
     if (available > 0 && label.getLocalBounds().width > available) {
-        auto length = std::strlen(content);
+        int length = strlen(content);
         if (length > sizeof clipped - 4) length = sizeof clipped - 4;
-        std::memcpy(clipped, content, length);
+        memcpy(clipped, content, length);
         for (;;) {
-            std::memcpy(clipped + length, "...", 4);
+            memcpy(clipped + length, "...", 4);
             label.setString(clipped);
             if (label.getLocalBounds().width <= available) break;
             if (length == 0) return;
@@ -107,13 +107,13 @@ inline void text(sf::RenderTarget& target, const sf::Font& font, const char* con
 }
 
 inline float width(const sf::Font& font, const char* label, unsigned size) {
-    return sf::Text(label, font, size).findCharacterPos(std::strlen(label)).x;
+    return sf::Text(label, font, size).findCharacterPos(strlen(label)).x;
 }
 
 inline void centerText(sf::RenderTarget& target, const sf::Font& font, const char* label,
                        sf::FloatRect box, unsigned size, sf::Color color) {
     sf::Text content(label, font, size);
-    const auto bounds = content.getLocalBounds();
+    const sf::FloatRect bounds = content.getLocalBounds();
     content.setPosition(box.left + (box.width - bounds.width) / 2 - bounds.left,
                         box.top + (box.height - bounds.height) / 2 - bounds.top);
     content.setFillColor(color);
@@ -146,9 +146,8 @@ struct Button {
     }
 };
 
-template<int Capacity>
 struct TextBox {
-    char value[Capacity]{};
+    char value[160]{};
     bool selectAll = false;
 
     void input(sf::Uint32 code) {
@@ -158,9 +157,9 @@ struct TextBox {
             selectAll = false;
             if (code == 8) return;
         }
-        const auto length = std::strlen(value);
+        const int length = strlen(value);
         if (code == 8 && length > 0) value[length - 1] = '\0';
-        else if (code != 8 && length < Capacity - 1) {
+        else if (code != 8 && length < 159) {
             value[length] = static_cast<char>(code);
             value[length + 1] = '\0';
         }
@@ -186,3 +185,4 @@ struct TextBox {
     }
 };
 }
+

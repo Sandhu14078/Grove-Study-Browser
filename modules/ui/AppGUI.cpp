@@ -1,25 +1,27 @@
 #include "AppGUI.h"
 #include <climits>
 #include <cstdio>
+#include <iostream>
+using namespace std;
 
 namespace {
 using namespace ui;
-constexpr unsigned Width = 1440;
-constexpr unsigned Height = 900;
-constexpr int CatalogRows = 7;
-constexpr int SearchRows = 5;
-constexpr float Base = 248;
-constexpr float TableWidth = 840;
-constexpr float Right = 1110;
-constexpr float RightWidth = 290;
-constexpr float SearchTop = 546;
-constexpr float CatalogTop = 391;
-constexpr float RowHeight = 56;
-constexpr float Rail = 216;
+const unsigned Width = 1440;
+const unsigned Height = 900;
+const int CatalogRows = 7;
+const int SearchRows = 5;
+const float Base = 248;
+const float TableWidth = 840;
+const float Right = 1110;
+const float RightWidth = 290;
+const float SearchTop = 546;
+const float CatalogTop = 391;
+const float RowHeight = 56;
+const float Rail = 216;
 
 enum Structure : unsigned {
-    Hash = 1u << 0, Max = 1u << 1, Min = 1u << 2,
-    Tree = 1u << 3, Avl = 1u << 4, List = 1u << 5
+    Hash = 1, Max = 2, Min = 4,
+    Tree = 8, Avl = 16, List = 32
 };
 struct StructureInfo {
     unsigned bit;
@@ -28,12 +30,12 @@ struct StructureInfo {
     const char* cost;
 };
 const StructureInfo structures[] = {
-    {Hash, "Hash table", "Inverted index and stop-word lookup", "Average O(1) key lookup"},
+    {Hash, "Hash table", "Word lookup and collision chains", "Average O(1) key lookup"},
     {Max, "Max-heap", "Ranks results and tag similarity", "O(log n) insert / extract"},
     {Min, "Min-heap", "Time sort and spelling candidates", "O(log n) insert / extract"},
     {Tree, "Binary search tree", "Lists titles and matches prefixes", "O(h + k) prefix traversal"},
     {Avl, "AVL tree", "Balanced time index", "O(log n + k) range query"},
-    {List, "Doubly linked list", "Search history and recently viewed IDs", "O(1) back / forward"}
+    {List, "Doubly linked list", "Back and Forward search history", "O(1) back / forward"}
 };
 const char* screens[] = {"Search", "Library", "Topic map", "Engine lab", "Live maps"};
 const char* shortcuts[] = {"F1", "F2", "F3", "F4", "F5"};
@@ -66,12 +68,12 @@ const Button viewCatalog{{Right + 18, 728, 254, 44}, "Open library"};
 const Button viewRelated{{Right + 18, 768, 254, 44}, "Explore related topics"};
 const Button viewLab{{Right + 18, 782, 254, 44}, "Open engine lab"};
 const Button previous{{Base + 597, 800, 103, 37}, "Previous"};
-const Button next{{Base + 712, 800, 108, 37}, "Next page"};
+const Button nextButton{{Base + 712, 800, 108, 37}, "Next page"};
 const Button relatedBrowse{{Base + 45, 363, 160, 43}, "Browse library"};
 const Button openCard{{777, 702, 195, 44}, "Open practice card"};
 const Button chooseAnother{{1222, 120, 178, 43}, "Back to library"};
 const Button back{{Base + 20, 798, 112, 39}, "Back"};
-const Button forward{{Base + 143, 798, 113, 39}, "Forward"};
+const Button forwardButton{{Base + 143, 798, 113, 39}, "Forward"};
 const Button clear{{Base + 425, 798, 131, 39}, "Clear history"};
 
 sf::FloatRect navBox(int i) { return {16, 145.0f + 57 * i, 183, 48}; }
@@ -128,13 +130,13 @@ void cardText(sf::RenderTarget& area, const sf::Font& font, const char* value, f
 }
 
 sf::Color categoryColor(const char* category) {
-    if (std::strcmp(category, "Trees") == 0) return sf::Color(226, 216, 254);
-    if (std::strcmp(category, "Searching") == 0) return sf::Color(218, 226, 255);
-    if (std::strcmp(category, "Arrays") == 0) return sf::Color(255, 228, 198);
-    if (std::strcmp(category, "Linear") == 0) return sf::Color(250, 222, 233);
-    if (std::strcmp(category, "Graphs") == 0) return sf::Color(234, 244, 203);
-    if (std::strcmp(category, "Sorting") == 0) return sf::Color(212, 241, 226);
-    if (std::strcmp(category, "Hashing") == 0) return sf::Color(215, 240, 251);
+    if (strcmp(category, "Trees") == 0) return sf::Color(226, 216, 254);
+    if (strcmp(category, "Searching") == 0) return sf::Color(218, 226, 255);
+    if (strcmp(category, "Arrays") == 0) return sf::Color(255, 228, 198);
+    if (strcmp(category, "Linear") == 0) return sf::Color(250, 222, 233);
+    if (strcmp(category, "Graphs") == 0) return sf::Color(234, 244, 203);
+    if (strcmp(category, "Sorting") == 0) return sf::Color(212, 241, 226);
+    if (strcmp(category, "Hashing") == 0) return sf::Color(215, 240, 251);
     return sf::Color(226, 230, 245);
 }
 
@@ -150,7 +152,7 @@ void tags(sf::RenderTarget& target, const sf::Font& font, const Item& item, floa
     float column = x;
     for (int i = 0; i < item.tagCount; ++i) {
         const char* value = item.tags[i].text;
-        const float w = std::fmin(width(font, value, 12) + 20, maxWidth);
+        const float w = fmin(width(font, value, 12) + 20, maxWidth);
         if (column + w > edge) {
             if (--maxLines == 0) return;
             y += 29;
@@ -173,7 +175,7 @@ void searchPath(sf::RenderTarget& target, const sf::Font& font) {
     for (int i = 1; i < 7; ++i)
         segment(target, nodes[(i - 1) / 2], nodes[i], i == 1 || i == 4 ? lime : graphLine, 2);
     for (int i = 0; i < 7; ++i) {
-        const auto n = nodes[i];
+        const sf::Vector2f n = nodes[i];
         const bool path = i == 0 || i == 1 || i == 4;
         if (i == 4) circle(target, n, 29, sf::Color::Transparent, lime);
         circle(target, n, 22, i == 4 ? lime : navy, path ? lime : graphLine, 2);
@@ -184,12 +186,12 @@ void searchPath(sf::RenderTarget& target, const sf::Font& font) {
 }
 
 int AppGUI::catalogPages() const {
-    return catalogResults_.rows.empty() ? 1 : (catalogResults_.rows.size() + CatalogRows - 1) / CatalogRows;
+    return catalogResults_.count == 0 ? 1 : (catalogResults_.count + CatalogRows - 1) / CatalogRows;
 }
 
 void AppGUI::publish(const char* name, const char* subject, unsigned mask, int count, sf::Int64 elapsed) {
     operation_.name = name;
-    std::snprintf(operation_.subject, sizeof operation_.subject, "%s", subject);
+    snprintf(operation_.subject, sizeof operation_.subject, "%s", subject);
     operation_.structures = mask;
     operation_.count = count;
     operation_.microseconds = elapsed;
@@ -215,7 +217,7 @@ void AppGUI::search(bool record, bool history) {
     engine_.smart(query_.value, searchResults_, record);
     searchStart_ = 0;
     applied_ = {};
-    std::strcpy(applied_.text, query_.value);
+    strcpy(applied_.text, query_.value);
     searched_ = true;
     unsigned mask = Hash;
     if (searchResults_.total) mask |= Max;
@@ -235,7 +237,7 @@ void AppGUI::browse(bool record) {
     char subject[QueryCapacity] = "All study cards";
     if (mode_ == Alphabetical) {
         engine_.browse(prefix_.value, catalogResults_);
-        if (prefix_.value[0]) std::strcpy(subject, prefix_.value);
+        if (prefix_.value[0]) strcpy(subject, prefix_.value);
     } else if (mode_ == Shortest) {
         engine_.shortest(catalogResults_);
         name = "Sort by duration";
@@ -254,7 +256,7 @@ void AppGUI::browse(bool record) {
         engine_.timeRange(low, high, catalogResults_);
         name = "Filter by time";
         mask = Avl;
-        std::snprintf(subject, sizeof subject, "Min %s  /  Max %s",
+        snprintf(subject, sizeof subject, "Min %s  /  Max %s",
                       minimum_.value[0] ? minimum_.value : "any", maximum_.value[0] ? maximum_.value : "any");
     }
     if (record) publish(name, subject, mask, catalogResults_.total, clock.getElapsedTime().asMicroseconds());
@@ -264,7 +266,7 @@ void AppGUI::rerun(const Query& query, bool record) {
     const bool inspecting = screen_ == Maps;
     if (!inspecting) navigate(Discover);
     query_.selectAll = false;
-    std::strcpy(query_.value, query.text);
+    strcpy(query_.value, query.text);
     search(record, true);
     if (inspecting) {
         mapInput_.value[0] = 0;
@@ -277,7 +279,7 @@ void AppGUI::select(const Item& item) {
     revealed_ = false;
     selected_ = &item;
     engine_.recommend(item, recommendations_);
-    publish("Rank related topics", item.title, List | Max, recommendations_.total,
+    publish("Rank related topics", item.title, Max, recommendations_.total,
             clock.getElapsedTime().asMicroseconds());
 }
 
@@ -292,11 +294,11 @@ void AppGUI::click(sf::Vector2f mouse) {
     }
     Query restored;
     if (hit(historyBack.box, mouse)) {
-        if (engine_.back(restored)) rerun(restored, false);
+        if (engine_.history.back(restored)) rerun(restored, false);
         return;
     }
     if (hit(historyForward.box, mouse)) {
-        if (engine_.forward(restored)) rerun(restored, false);
+        if (engine_.history.forward(restored)) rerun(restored, false);
         return;
     }
     if ((screen_ == Discover || screen_ == Catalog) && selected_ && hit(reveal.box, mouse)) {
@@ -313,15 +315,16 @@ void AppGUI::click(sf::Vector2f mouse) {
     if (screen_ == Discover) {
         if (hit(queryBox, mouse)) { focus_ = SearchField; return; }
         if (hit(searchButton.box, mouse)) { search(); return; }
-        for (const auto& example : demoQueries) {
+        for (int i = 0; i < 3; i++) {
+            const Button& example = demoQueries[i];
             if (!hit(example.box, mouse)) continue;
-            std::strcpy(query_.value, example.label);
+            strcpy(query_.value, example.label);
             focus_ = SearchField;
             search();
             return;
         }
         if (searchResults_.suggestion.text[0] && hit(suggestionButton.box, mouse)) {
-            std::strcpy(query_.value, searchResults_.suggestion.text);
+            strcpy(query_.value, searchResults_.suggestion.text);
             focus_ = SearchField;
             search();
             return;
@@ -332,7 +335,7 @@ void AppGUI::click(sf::Vector2f mouse) {
         const Results& shown = searched_ ? searchResults_ : preview_;
         if (hit(older.box, mouse) && searchStart_ > 0) { searchStart_ -= SearchRows; return; }
         if (hit(newer.box, mouse) && searchStart_ + SearchRows < shown.total) { searchStart_ += SearchRows; return; }
-        for (int i = 0; i < SearchRows && searchStart_ + i < shown.rows.size(); ++i)
+        for (int i = 0; i < SearchRows && searchStart_ + i < shown.count; ++i)
             if (hit(itemBox(i, SearchTop), mouse)) { select(*shown.rows[searchStart_ + i].item); return; }
     } else if (screen_ == Catalog) {
         for (int i = 0; i < 3; ++i) {
@@ -351,9 +354,9 @@ void AppGUI::click(sf::Vector2f mouse) {
             if (hit(rangeButton.box, mouse)) { browse(); return; }
         }
         if (hit(previous.box, mouse) && catalogPage_ > 0) { --catalogPage_; return; }
-        if (hit(next.box, mouse) && catalogPage_ + 1 < catalogPages()) { ++catalogPage_; return; }
+        if (hit(nextButton.box, mouse) && catalogPage_ + 1 < catalogPages()) { ++catalogPage_; return; }
         if (selected_ && hit(viewRelated.box, mouse)) { navigate(Related); return; }
-        for (int i = 0; i < CatalogRows && catalogPage_ * CatalogRows + i < catalogResults_.rows.size(); ++i)
+        for (int i = 0; i < CatalogRows && catalogPage_ * CatalogRows + i < catalogResults_.count; ++i)
             if (hit(itemBox(i, CatalogTop), mouse)) {
                 select(*catalogResults_.rows[catalogPage_ * CatalogRows + i].item);
                 return;
@@ -364,7 +367,7 @@ void AppGUI::click(sf::Vector2f mouse) {
             navigate(Catalog);
             return;
         }
-        for (int i = 0; i < recommendations_.rows.size(); ++i)
+        for (int i = 0; i < recommendations_.count; ++i)
             if (hit(recBox(i), mouse) || hit(graphBox(i), mouse)) {
                 select(*recommendations_.rows[i].item);
                 return;
@@ -372,20 +375,20 @@ void AppGUI::click(sf::Vector2f mouse) {
     } else if (screen_ == Lab) {
         Query query;
         if (hit(back.box, mouse)) {
-            if (engine_.back(query)) rerun(query, false);
+            if (engine_.history.back(query)) rerun(query, false);
             return;
         }
-        if (hit(forward.box, mouse)) {
-            if (engine_.forward(query)) rerun(query, false);
+        if (hit(forwardButton.box, mouse)) {
+            if (engine_.history.forward(query)) rerun(query, false);
             return;
         }
-        if (hit(clear.box, mouse) && engine_.history().tail()) {
+        if (hit(clear.box, mouse) && engine_.history.tail) {
             sf::Clock clock;
-            engine_.clearHistory();
+            engine_.history.clear();
             publish("Clear search history", "This session", List, 0, clock.getElapsedTime().asMicroseconds());
             return;
         }
-        auto* node = engine_.history().tail();
+        HistoryNode* node = engine_.history.tail;
         for (int i = 0; node && i < 5; ++i, node = node->prev) {
             if (!hit(historyBox(i), mouse)) continue;
             const Query copy = node->value;
@@ -399,7 +402,7 @@ void AppGUI::input(sf::Uint32 code) {
     if (screen_ == Maps && focus_ == MapField) mapInput_.input(code);
     else if (screen_ == Discover && focus_ == SearchField) {
         query_.input(code);
-        if (std::strcmp(query_.value, applied_.text) != 0) searchResults_.suggestion = {};
+        if (strcmp(query_.value, applied_.text) != 0) searchResults_.suggestion = {};
     } else if (screen_ == Catalog) {
         if (focus_ == PrefixField) prefix_.input(code);
         if (focus_ == Minimum) minimum_.input(code);
@@ -428,7 +431,7 @@ void AppGUI::key(const sf::Event::KeyEvent& event) {
         focus_ = focus_ == Minimum ? Maximum : Minimum;
     if (event.alt && (event.code == sf::Keyboard::Left || event.code == sf::Keyboard::Right)) {
         Query query;
-        const bool found = event.code == sf::Keyboard::Left ? engine_.back(query) : engine_.forward(query);
+        const bool found = event.code == sf::Keyboard::Left ? engine_.history.back(query) : engine_.history.forward(query);
         if (found) rerun(query, false);
     }
     if (event.control && event.code == sf::Keyboard::A) {
@@ -449,7 +452,7 @@ void AppGUI::shell(sf::Vector2f mouse) {
     rect(window_, {24, 102, 167, 1}, railHover);
     text(window_, bold_, "WORKSPACE", 28, 117, 11, darkMuted);
     for (int i = 0; i < 5; ++i) {
-        const auto box = navBox(i);
+        const sf::FloatRect box = navBox(i);
         const bool active = static_cast<int>(screen_) == i;
         if (active || hit(box, mouse))
             rounded(window_, box, active ? sf::Color(43, 84, 86) : railHover, 9);
@@ -462,14 +465,14 @@ void AppGUI::shell(sf::Vector2f mouse) {
     circle(window_, {34, 793}, 4, lime);
     text(window_, bold_, "Local index", 45, 783, 13, darkInk);
     char recordCount[40];
-    std::snprintf(recordCount, sizeof recordCount, "%d cards loaded", engine_.size());
+    snprintf(recordCount, sizeof recordCount, "%d cards loaded", engine_.size());
     text(window_, regular_, recordCount, 29, 805, 12, darkMuted);
     text(window_, regular_, "C++17  /  SFML desktop", 29, 827, 11, darkMuted);
 
     rect(window_, {Rail, 0, Width - Rail, 88}, paper);
     divider(window_, Rail, 87, Width - Rail);
     text(window_, bold_, screens[screen_], Base, 25, 27, ink);
-    const auto* current = engine_.history().current();
+    const HistoryNode* current = engine_.history.current;
     historyBack.draw(window_, bold_, mouse, Tone::Quiet, current && current->prev);
     historyForward.draw(window_, bold_, mouse, Tone::Quiet, current && current->next);
     searchShortcut.draw(window_, bold_, mouse, Tone::Quiet, true, 12);
@@ -481,7 +484,7 @@ void AppGUI::shell(sf::Vector2f mouse) {
     text(window_, regular_, operation_.subject, Base + 250, 872, 13, muted, 640);
     if (operation_.microseconds >= 0) {
         char metrics[80];
-        std::snprintf(metrics, sizeof metrics, "%d matches   /   %.2f ms", operation_.count,
+        snprintf(metrics, sizeof metrics, "%d matches   /   %.2f ms", operation_.count,
                       operation_.microseconds / 1000.0);
         text(window_, regular_, metrics, 1400 - width(regular_, metrics, 13), 872, 13, muted);
     }
@@ -494,10 +497,10 @@ void AppGUI::items(const Results& results, int start, int count, float top, bool
     if (ranked) text(window_, bold_, "SCORE", 885, labelY, 11, muted);
     text(window_, bold_, "TIME", 998, labelY, 11, muted);
     divider(window_, Base + 19, top - 7, 802);
-    for (int i = 0; i < count && start + i < results.rows.size(); ++i) {
+    for (int i = 0; i < count && start + i < results.count; ++i) {
         const Match& match = results.rows[start + i];
         const Item& item = *match.item;
-        const auto box = itemBox(i, top);
+        const sf::FloatRect box = itemBox(i, top);
         const bool chosen = selected_ == &item;
         if (chosen || hit(box, mouse))
             rounded(window_, box, chosen ? blueSoft : soft, 8, chosen ? sf::Color(145, 202, 179) : border);
@@ -505,14 +508,14 @@ void AppGUI::items(const Results& results, int start, int count, float top, bool
         categoryIcon(window_, bold_, {box.left + 10, box.top + 8, 35, 35}, item);
         text(window_, bold_, item.title, box.left + 57, box.top + 6, 15, ink, 320);
         char line[32];
-        std::snprintf(line, sizeof line, "TOPIC %03d", item.id);
+        snprintf(line, sizeof line, "TOPIC %03d", item.id);
         text(window_, regular_, line, box.left + 57, box.top + 29, 11, muted);
         text(window_, regular_, item.category, 652, box.top + 15, 13, ink, 132);
         if (ranked) {
-            std::snprintf(line, sizeof line, "%.1f", match.score);
+            snprintf(line, sizeof line, "%.1f", match.score);
             pill(window_, bold_, {881, box.top + 13, 54, 25}, line, blueSoft, blue);
         }
-        std::snprintf(line, sizeof line, "%d min", item.minutes);
+        snprintf(line, sizeof line, "%d min", item.minutes);
         text(window_, bold_, line, 998, box.top + 15, 14, ink);
     }
 }
@@ -550,19 +553,19 @@ void AppGUI::discover(sf::Vector2f mouse, bool cursor) {
     query_.draw(window_, regular_, queryBox, "Try a topic or keyword", focus_ == SearchField, cursor, true);
     searchButton.draw(window_, bold_, mouse, Tone::Bright, true, 15);
     text(window_, bold_, "Try:", 280, 347, 13, darkMuted);
-    for (const auto& example : demoQueries) example.draw(window_, regular_, mouse, Tone::Dark, true, 12);
+    for (int i = 0; i < 3; i++) demoQueries[i].draw(window_, regular_, mouse, Tone::Dark, true, 12);
 
     panel(window_, {Base, 422, TableWidth, 422});
     text(window_, bold_, searched_ ? "Search results" : "Start exploring", Base + 19, 436, 24, ink);
     char summary[64];
     const Results& shown = searched_ ? searchResults_ : preview_;
-    std::snprintf(summary, sizeof summary, "%d %s", shown.total, searched_ ? "matches" : "study cards");
+    snprintf(summary, sizeof summary, "%d %s", shown.total, searched_ ? "matches" : "study cards");
     pill(window_, bold_, {Base + 674, 439, 146, 25}, summary, blueSoft, blue);
     if (searchResults_.suggestion.text[0]) {
-        const auto box = suggestionButton.box;
+        const sf::FloatRect box = suggestionButton.box;
         rounded(window_, box, hit(box, mouse) ? lime : amber, 7);
         char correction[QueryCapacity + 24];
-        std::snprintf(correction, sizeof correction, "Did you mean  %s?", searchResults_.suggestion.text);
+        snprintf(correction, sizeof correction, "Did you mean  %s?", searchResults_.suggestion.text);
         text(window_, bold_, correction, box.left + 12, box.top + 5, 13, amberInk, box.width - 24);
     } else if (searched_) {
         text(window_, regular_, applied_.text[0] ? applied_.text : "Enter a topic or keyword.",
@@ -573,11 +576,11 @@ void AppGUI::discover(sf::Vector2f mouse, bool cursor) {
     if (shown.total > SearchRows) {
         older.draw(window_, bold_, mouse, Tone::Quiet, searchStart_ > 0, 13);
         newer.draw(window_, bold_, mouse, Tone::Quiet, searchStart_ + SearchRows < shown.total, 13);
-        std::snprintf(summary, sizeof summary, "%d / %d", searchStart_ / SearchRows + 1, (shown.total + SearchRows - 1) / SearchRows);
+        snprintf(summary, sizeof summary, "%d / %d", searchStart_ / SearchRows + 1, (shown.total + SearchRows - 1) / SearchRows);
         centerText(window_, bold_, summary, {720,436,81,32}, 14, blue);
     }
     items(shown, searchStart_, SearchRows, SearchTop, searched_, mouse);
-    if (shown.rows.empty())
+    if (shown.count == 0)
         text(window_, bold_, "No matching topics", Base + 26, SearchTop + 33, 22, ink);
     inspector(mouse, false);
 }
@@ -607,20 +610,20 @@ void AppGUI::catalog(sf::Vector2f mouse, bool cursor) {
     panel(window_, {Base, 344, TableWidth, 500});
     items(catalogResults_, catalogPage_ * CatalogRows, CatalogRows, CatalogTop, false, mouse);
     char page[96];
-    if (catalogResults_.rows.empty()) {
+    if (catalogResults_.count == 0) {
         text(window_, bold_, invalidRange_ ? "Check the time bounds" : "No topics match this filter",
              Base + 24, CatalogTop + 37, 21, ink);
-        std::snprintf(page, sizeof page, "0 results");
+        snprintf(page, sizeof page, "0 results");
     } else {
         const int first = catalogPage_ * CatalogRows + 1;
         const int last = first + CatalogRows - 1 < catalogResults_.total
             ? first + CatalogRows - 1 : catalogResults_.total;
-        std::snprintf(page, sizeof page, "%d-%d of %d topics  /  Page %d of %d", first, last,
+        snprintf(page, sizeof page, "%d-%d of %d topics  /  Page %d of %d", first, last,
                       catalogResults_.total, catalogPage_ + 1, catalogPages());
     }
     text(window_, regular_, page, Base + 21, 808, 13, muted);
     previous.draw(window_, bold_, mouse, Tone::Quiet, catalogPage_ > 0);
-    next.draw(window_, bold_, mouse, Tone::Quiet, catalogPage_ + 1 < catalogPages());
+    nextButton.draw(window_, bold_, mouse, Tone::Quiet, catalogPage_ + 1 < catalogPages());
     inspector(mouse, true);
 }
 
@@ -642,27 +645,27 @@ void AppGUI::related(sf::Vector2f mouse) {
         for (int y = 0; y < 15; ++y)
             circle(window_, {271.0f + x * 25, 276.0f + y * 24}, 1, railHover);
     const float radii[] = {70.0f, 120.0f, 168.0f};
-    for (float radius : radii)
-        circle(window_, graphCenter, radius, sf::Color::Transparent, railHover);
-    for (int i = 0; i < recommendations_.rows.size(); ++i) {
+    for (int i = 0; i < 3; i++)
+        circle(window_, graphCenter, radii[i], sf::Color::Transparent, railHover);
+    for (int i = 0; i < recommendations_.count; ++i) {
         const Match& match = recommendations_.rows[i];
         segment(window_, graphCenter, graphNodes[i], graphLine, 1 + static_cast<float>(match.score) * 3);
         circle(window_, graphNodes[i], 38, sf::Color::Transparent, mutedGraphLine);
     }
     circle(window_, graphCenter, 40, lime);
     char id[24];
-    std::snprintf(id, sizeof id, "#%d", selected_->id);
+    snprintf(id, sizeof id, "#%d", selected_->id);
     centerText(window_, bold_, id, {graphCenter.x - 40, graphCenter.y - 40, 80, 80}, 20, navy);
-    for (int i = 0; i < recommendations_.rows.size(); ++i) {
+    for (int i = 0; i < recommendations_.count; ++i) {
         const Match& match = recommendations_.rows[i];
-        const auto box = graphBox(i);
+        const sf::FloatRect box = graphBox(i);
         char percent[20];
-        std::snprintf(percent, sizeof percent, "%.0f%%", match.score * 100);
+        snprintf(percent, sizeof percent, "%.0f%%", match.score * 100);
         rounded(window_, box, hit(box, mouse) || hit(recBox(i), mouse)
                               ? sf::Color(53, 100, 106) : sf::Color(36, 74, 78), 10, graphLine);
         centerText(window_, bold_, percent, {box.left, box.top, box.width, 29}, 17, darkInk);
         const char* title = match.item->title;
-        const float w = std::fmin(188.f, width(regular_, title, 13));
+        const float w = fmin(188.f, width(regular_, title, 13));
         text(window_, regular_, title, box.left + (box.width - w) / 2, box.top + 26, 13, darkInk, 188);
     }
     rect(window_, {Base + 24, 682, 707, 1}, railHover);
@@ -672,12 +675,12 @@ void AppGUI::related(sf::Vector2f mouse) {
 
     text(window_, bold_, "Study next", 1031, 184, 25, ink);
     text(window_, regular_, "Ranked by Jaccard similarity", 1031, 225, 14, muted);
-    if (recommendations_.rows.empty())
+    if (recommendations_.count == 0)
         text(window_, bold_, "No topics share these tags.", 1031, 279, 16, muted);
-    for (int i = 0; i < recommendations_.rows.size(); ++i) {
+    for (int i = 0; i < recommendations_.count; ++i) {
         const Match& match = recommendations_.rows[i];
         const Item& item = *match.item;
-        const auto box = recBox(i);
+        const sf::FloatRect box = recBox(i);
         panel(window_, box);
         if (hit(box, mouse) || hit(graphBox(i), mouse))
             rounded(window_, box, blueSoft, 16, sf::Color(186, 194, 255));
@@ -686,12 +689,12 @@ void AppGUI::related(sf::Vector2f mouse) {
         char shared[320] = "Shared";
         for (int t = 0; t < item.tagCount; ++t) {
             if (!hasTag(*selected_, item.tags[t].text)) continue;
-            const auto used = std::strlen(shared);
-            std::snprintf(shared + used, sizeof shared - used, "  %s", item.tags[t].text);
+            const int used = strlen(shared);
+            snprintf(shared + used, sizeof shared - used, "  %s", item.tags[t].text);
         }
         text(window_, regular_, shared, box.left + 60, box.top + 38, 13, muted, 285);
         char percent[24];
-        std::snprintf(percent, sizeof percent, "%.0f%% match", match.score * 100);
+        snprintf(percent, sizeof percent, "%.0f%% match", match.score * 100);
         text(window_, bold_, percent, box.left + 16, box.top + 69, 13, blue);
         rounded(window_, {box.left + 117, box.top + 79, 233, 6}, blueSoft, 3);
         rounded(window_, {box.left + 117, box.top + 79, 233 * static_cast<float>(match.score), 6}, blue, 3);
@@ -705,14 +708,14 @@ void AppGUI::lab(sf::Vector2f mouse) {
     text(window_, bold_, operation_.name, Base + 23, 209, 35, darkInk, 749);
     text(window_, regular_, operation_.subject, Base + 25, 266, 16, darkMuted, 720);
     char metric[40];
-    std::snprintf(metric, sizeof metric, "%d", operation_.count);
+    snprintf(metric, sizeof metric, "%d", operation_.count);
     text(window_, bold_, metric, 1110 - width(bold_, metric, 38), 203, 38, darkInk);
     text(window_, regular_, operation_.microseconds < 0 ? "Study cards" : "Matches",
          1110 - width(regular_, operation_.microseconds < 0 ? "Study cards" : "Matches", 13), 260, 13, darkMuted);
     if (operation_.microseconds >= 0)
-        std::snprintf(metric, sizeof metric, "%.2f ms", operation_.microseconds / 1000.0);
+        snprintf(metric, sizeof metric, "%.2f ms", operation_.microseconds / 1000.0);
     else
-        std::snprintf(metric, sizeof metric, "--");
+        snprintf(metric, sizeof metric, "--");
     text(window_, bold_, metric, 1367 - width(bold_, metric, 38), 203, 38, darkInk);
     text(window_, regular_, "Engine time", 1367 - width(regular_, "Engine time", 13), 260, 13, darkMuted);
     text(window_, bold_, "DATA STRUCTURES    /    CLICK TO INSPECT", Base + 25, 318, 11, darkMuted);
@@ -726,12 +729,12 @@ void AppGUI::lab(sf::Vector2f mouse) {
 
     panel(window_, {Base, 463, 576, 381});
     text(window_, bold_, "Search history", Base + 20, 480, 24, ink);
-    auto* node = engine_.history().tail();
-    const auto* current = engine_.history().current();
+    HistoryNode* node = engine_.history.tail;
+    const HistoryNode* current = engine_.history.current;
     if (!node)
         text(window_, regular_, "Searches you run will appear here.", Base + 20, 540, 15, muted);
     for (int i = 0; node && i < 5; ++i, node = node->prev) {
-        const auto box = historyBox(i);
+        const sf::FloatRect box = historyBox(i);
         rounded(window_, box, node == current ? blueSoft : hit(box, mouse) ? soft : paper,
                 7, node == current ? sf::Color(186, 194, 255) : border);
         circle(window_, {box.left + 14, box.top + 21}, 3, node == current ? blue : muted);
@@ -739,13 +742,13 @@ void AppGUI::lab(sf::Vector2f mouse) {
         text(window_, regular_, "Rerun >", box.left + 465, box.top + 12, 12, blue);
     }
     back.draw(window_, bold_, mouse, Tone::Quiet, current && current->prev);
-    forward.draw(window_, bold_, mouse, Tone::Quiet, current && current->next);
+    forwardButton.draw(window_, bold_, mouse, Tone::Quiet, current && current->next);
     clear.draw(window_, bold_, mouse, Tone::Quiet, current != nullptr);
 
     panel(window_, {844, 463, 556, 381});
     text(window_, bold_, "Structure reference", 863, 480, 24, ink);
     for (int i = 0; i < 6; ++i) {
-        const auto& structure = structures[i];
+        const StructureInfo& structure = structures[i];
         const float y = 531.0f + 48 * i;
         text(window_, bold_, structure.title, 863, y, 14, ink, 324);
         text(window_, regular_, structure.detail, 863, y + 21, 12, muted, 305);
@@ -758,7 +761,7 @@ void AppGUI::lab(sf::Vector2f mouse) {
 void AppGUI::render() {
     window_.clear(navy);
     rect(window_, {0, 0, Width, Height}, canvas);
-    const auto mouse = window_.mapPixelToCoords(sf::Mouse::getPosition(window_));
+    const sf::Vector2f mouse = window_.mapPixelToCoords(sf::Mouse::getPosition(window_));
     const bool cursor = window_.hasFocus() && clock_.getElapsedTime().asMilliseconds() % 1000 < 590;
     shell(mouse);
     switch (screen_) {
@@ -788,14 +791,14 @@ void AppGUI::resize(unsigned width, unsigned height) {
 
 int AppGUI::run(const char* regularFont, const char* boldFont) {
     if (!regular_.loadFromFile(regularFont) || !bold_.loadFromFile(boldFont)) {
-        std::fprintf(stderr, "Cannot load the UI fonts. See the README for asset paths.\n");
+        cerr << "Cannot load the UI fonts." << endl;
         return 1;
     }
     browse(false);
     engine_.browse("", preview_);
     publish("Index library", "Ready for a search", Hash | Tree | Avl, engine_.size(), -1);
-    const auto desktop = sf::VideoMode::getDesktopMode();
-    const float scale = std::fmin(1.0f, std::fmin(desktop.width * .94f / Width,
+    const sf::VideoMode desktop = sf::VideoMode::getDesktopMode();
+    const float scale = fmin(1.0f, fmin(desktop.width * .94f / Width,
                                                  desktop.height * .88f / Height));
     const unsigned w = static_cast<unsigned>(Width * scale);
     const unsigned h = static_cast<unsigned>(Height * scale);
@@ -850,7 +853,7 @@ void AppGUI::refreshMap() {
     anchor_ = isTree(mapKind_) ? map_->focus : map_->focus / 12 * 12;
     focus_ = MapField;
     mapInput_.selectAll = true;
-    for (int& v : visible_) v = -1;
+    for (int i = 0; i < 12; i++) visible_[i] = -1;
 }
 
 void AppGUI::runMap() {
@@ -874,18 +877,18 @@ void AppGUI::runMap() {
             return;
         }
         mode_ = Range;
-        std::snprintf(minimum_.value, sizeof minimum_.value, "%d", number);
-        std::strcpy(maximum_.value, minimum_.value);
+        snprintf(minimum_.value, sizeof minimum_.value, "%d", number);
+        strcpy(maximum_.value, minimum_.value);
         browse();
     } else if (mapKind_ == MapKind::Titles) {
         mode_ = Alphabetical;
-        std::strcpy(prefix_.value, value);
+        strcpy(prefix_.value, value);
         browse();
     } else if (mapKind_ == MapKind::Min && !*value) {
         mode_ = Shortest;
         browse();
     } else {
-        std::strcpy(query_.value, value);
+        strcpy(query_.value, value);
         search();
         if (mapKind_ == MapKind::Min && !(operation_.structures & Min))
             publish("No spelling suggestion", "Use a typo like serch or choose Shortest first.", 0, 0, -1);
@@ -906,7 +909,7 @@ void AppGUI::mapClick(sf::Vector2f mouse) {
     if (hit(runButton.box, mouse)) { runMap(); return; }
     if (hit(sampleButton.box, mouse)) {
         const char* examples[] = {"graph", "binary search", "", "AVL", "4", "stack", "50"};
-        std::strcpy(mapInput_.value, examples[static_cast<int>(mapKind_)]);
+        strcpy(mapInput_.value, examples[static_cast<int>(mapKind_)]);
         runMap();
         return;
     }
@@ -914,7 +917,7 @@ void AppGUI::mapClick(sf::Vector2f mouse) {
         anchor_ = tree ? parentOf(mapKind_, *map_, anchor_) : anchor_-12;
     } else if (hit(mapNext.box, mouse)) {
         if (tree) anchor_ = 0;
-        else if (anchor_+12 < map_->nodes.size()) anchor_ += 12;
+        else if (anchor_+12 < map_->count) anchor_ += 12;
     } else if (tree) {
         for (int i = 1; i < 7; ++i)
             if (visible_[i] >= 0 && hit(nodeBox(true,i),mouse)) { anchor_ = visible_[i]; break; }
@@ -931,10 +934,10 @@ void AppGUI::maps(sf::Vector2f mouse, bool cursor) {
     Button sample = sampleButton;
     if (mapKind_ == MapKind::Min) sample.label = "Shortest first";
     sample.draw(window_, bold_, mouse);
-    const auto& nodes = map_->nodes;
-    const int count = nodes.size();
+    const MapNode* nodes = map_->nodes;
+    const int count = map_->count;
     char label[128];
-    std::snprintf(label, sizeof label, "%d nodes", count);
+    snprintf(label, sizeof label, "%d nodes", count);
     text(window_, bold_, label, 1388-width(bold_,label,20), 202, 20, blue);
     rounded(window_, {Base,258,1152,586}, navy, 18);
     text(window_, bold_, count ? map_->caption : "Run an example to populate this map.", 275,282,17,darkInk,800);
@@ -959,10 +962,10 @@ void AppGUI::maps(sf::Vector2f mouse, bool cursor) {
         }
         visible_[i] = index < count ? index : -1;
         if (visible_[i] < 0) continue;
-        const auto& n = nodes[index];
-        auto box = nodeBox(tree,i);
+        const MapNode& n = nodes[index];
+        sf::FloatRect box = nodeBox(tree,i);
         if (tree && i) {
-            auto up = nodeBox(true,(i-1)/2);
+            sf::FloatRect up = nodeBox(true,(i-1)/2);
             segment(window_, {up.left+123,up.top+76}, {box.left+123,box.top}, n.highlighted ? lime : graphLine, 2);
         }
         if (!tree && i%3 == 0 && index > 0 && (mapKind_ == MapKind::History ||
@@ -978,7 +981,8 @@ void AppGUI::maps(sf::Vector2f mouse, bool cursor) {
         text(window_,bold_,n.label.text,box.left+16,box.top+10,17,bright ? navy : darkInk,box.width-32);
         text(window_,regular_,n.detail,box.left+16,box.top+40,14,bright ? navy : darkMuted,box.width-32);
     }
-    if (tree) std::snprintf(label,sizeof label,"Click a child to explore its branch.   /   %s", anchor_ ? "Viewing subtree" : "Viewing root");
-    else std::snprintf(label,sizeof label,"Page %d of %d   /   Hover over a node to inspect it.",anchor_/12+1,(count+11)/12);
+    if (tree) snprintf(label,sizeof label,"Click a child to explore its branch.   /   %s", anchor_ ? "Viewing subtree" : "Viewing root");
+    else snprintf(label,sizeof label,"Page %d of %d   /   Hover over a node to inspect it.",anchor_/12+1,(count+11)/12);
     text(window_,regular_,hover ? hover->label.text : label,277,784,17,darkMuted,1093);
 }
+

@@ -1,63 +1,63 @@
 #pragma once
-#include "DynamicArray.h"
+#include "HashTable.h"
 
-template<class T, class Compare, bool Maximum>
-class BinaryHeap {
-    DynamicArray<T> data_;
-    Compare compare_{};
+// A result uses card. A spelling suggestion uses word instead.
+struct HeapEntry {
+    const Item* card = nullptr;
+    Entry* word = nullptr;
+    double priority = 0;
+};
 
-    bool ahead(const T& a, const T& b) const {
-        const int order = compare_(a, b);
-        return Maximum ? order > 0 : order < 0;
-    }
-
-    void swap(int a, int b) {
-        const T saved = data_[a];
-        data_[a] = data_[b];
-        data_[b] = saved;
-    }
-
+class Heap {
 public:
-    const T& at(int i) const { return data_[i]; }
-    int size() const { return data_.size(); }
-    const T* peek() const { return data_.empty() ? nullptr : &data_[0]; }
+    HeapEntry data[MaxWords];
+    int count = 0;
+    bool smallestFirst = false;
 
-    void push(const T& value) {
-        data_.push(value);
-        int i = size() - 1;
+    bool ahead(HeapEntry a, HeapEntry b) {
+        if (a.priority != b.priority) {
+            if (smallestFirst) return a.priority < b.priority;
+            return a.priority > b.priority;
+        }
+        if (a.word != nullptr) {
+            if (a.word->count != b.word->count) return a.word->count > b.word->count;
+            return strcmp(a.word->word, b.word->word) < 0;
+        }
+        return a.card->id < b.card->id;
+    }
+
+    void exchange(int i, int j) {
+        HeapEntry temp = data[i];
+        data[i] = data[j];
+        data[j] = temp;
+    }
+
+    void push(HeapEntry value) {
+        int i = count;
+        data[i] = value;
+        count++;
         while (i > 0) {
-            const int parent = (i - 1) / 2;
-            if (!ahead(data_[i], data_[parent])) break;
-            swap(i, parent);
+            int parent = (i - 1) / 2;
+            if (!ahead(data[i], data[parent])) break;
+            exchange(i, parent);
             i = parent;
         }
     }
 
-    bool extract(T& value) {
-        if (data_.empty()) return false;
-        value = data_[0];
-        data_[0] = data_[size() - 1];
-        data_.pop();
+    // Call only while count is positive.
+    HeapEntry extract() {
+        HeapEntry first = data[0];
+        count--;
+        data[0] = data[count];
         int i = 0;
-        while (2 * i + 1 < size()) {
+        while (2 * i + 1 < count) {
             int child = 2 * i + 1;
-            if (child + 1 < size() && ahead(data_[child + 1], data_[child])) ++child;
-            if (!ahead(data_[child], data_[i])) break;
-            swap(i, child);
+            int right = child + 1;
+            if (right < count && ahead(data[right], data[child])) child = right;
+            if (!ahead(data[child], data[i])) break;
+            exchange(i, child);
             i = child;
         }
-        return true;
-    }
-
-    bool valid() const {
-        for (int i = 1; i < size(); ++i)
-            if (ahead(data_[i], data_[(i - 1) / 2])) return false;
-        return true;
+        return first;
     }
 };
-
-template<class T, class Compare>
-using MaxHeap = BinaryHeap<T, Compare, true>;
-
-template<class T, class Compare>
-using MinHeap = BinaryHeap<T, Compare, false>;

@@ -1,65 +1,60 @@
 #pragma once
+#include "../engine/Item.h"
 
-template<class T>
+struct HistoryNode {
+    Query value;
+    HistoryNode* prev;
+    HistoryNode* next;
+};
+
 class LinkedList {
 public:
-    struct Node {
-        T value;
-        Node* prev;
-        Node* next;
-    };
+    HistoryNode* head = nullptr;
+    HistoryNode* tail = nullptr;
+    HistoryNode* current = nullptr;
 
-private:
-    Node* head_ = nullptr;
-    Node* tail_ = nullptr;
-    Node* cursor_ = nullptr;
-
-public:
-    LinkedList() = default;
-    ~LinkedList() { clear(); }
-    LinkedList(const LinkedList&) = delete;
-    LinkedList& operator=(const LinkedList&) = delete;
-
-    Node* first() { return head_; }
-    const Node* head() const { return head_; }
-    const Node* tail() const { return tail_; }
-    const Node* current() const { return cursor_; }
-
-    Node* pushBack(const T& value) {
-        Node* node = new Node{value, tail_, nullptr};
-        if (tail_) tail_->next = node;
-        else head_ = node;
-        tail_ = node;
-        return node;
+    // Search after Back discards only the forward branch.
+    void visit(Query query) {
+        while (tail != current) {
+            HistoryNode* old = tail;
+            tail = tail->prev;
+            delete old;
+        }
+        HistoryNode* node = new HistoryNode;
+        node->value = query;
+        node->prev = tail;
+        node->next = nullptr;
+        if (tail == nullptr) head = node;
+        else tail->next = node;
+        tail = node;
+        current = node;
     }
 
-    void remove(Node* node) {
-        if (!node) return;
-        if (node->prev) node->prev->next = node->next;
-        else head_ = node->next;
-        if (node->next) node->next->prev = node->prev;
-        else tail_ = node->prev;
-        if (cursor_ == node) cursor_ = node->prev ? node->prev : node->next;
-        delete node;
+    bool back(Query& answer) {
+        if (current == nullptr || current->prev == nullptr) return false;
+        current = current->prev;
+        answer = current->value;
+        return true;
     }
 
-    void visit(const T& value) {
-        Node* node = new Node{value, cursor_, nullptr};
-        while (tail_ && tail_ != cursor_) remove(tail_);
-        if (cursor_) cursor_->next = node;
-        else head_ = node;
-        tail_ = cursor_ = node;
+    bool forward(Query& answer) {
+        if (current == nullptr || current->next == nullptr) return false;
+        current = current->next;
+        answer = current->value;
+        return true;
     }
 
-    const Node* back() {
-        if (!cursor_ || !cursor_->prev) return nullptr;
-        return cursor_ = cursor_->prev;
+    void clear() {
+        while (head != nullptr) {
+            HistoryNode* old = head;
+            head = head->next;
+            delete old;
+        }
+        tail = nullptr;
+        current = nullptr;
     }
 
-    const Node* forward() {
-        if (!cursor_ || !cursor_->next) return nullptr;
-        return cursor_ = cursor_->next;
+    ~LinkedList() {
+        clear();
     }
-
-    void clear() { while (head_) remove(head_); }
 };

@@ -1,40 +1,60 @@
 #pragma once
-#include "../ds/HashTable.h"
+#include <cstring>
 
-inline constexpr int QueryCapacity = 160;
-inline constexpr int TitleCapacity = 128;
-inline constexpr int CategoryCapacity = 48;
-inline constexpr int MaxTags = 24;
+// Fixed limits keep every card at the same address while the program runs.
+const int MaxCards = 200;
+const int MaxWords = 1024;
+const int WordCapacity = 64;
+const int QueryCapacity = 160;
+const int MaxTags = 24;
 
-struct Word { char text[WordCapacity]{}; };
-struct Query { char text[QueryCapacity]{}; };
+struct Word {
+    char text[WordCapacity] = "";
+};
+
+struct Query {
+    char text[QueryCapacity] = "";
+};
 
 struct Item {
     int id = 0;
-    char title[TitleCapacity]{};
-    char category[CategoryCapacity]{};
-    Word tags[MaxTags]{};
+    char title[128] = "";
+    char category[48] = "";
+    Word tags[MaxTags];
     int tagCount = 0;
     int minutes = 0;
-    char question[112]{};
-    char answer[112]{};
+    char question[112] = "";
+    char answer[112] = "";
 };
 
-inline char lower(char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c; }
+struct Match {
+    const Item* item;
+    double score;
+};
 
-inline bool alphanumeric(char c) {
-    c = lower(c);
-    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
-}
+struct Results {
+    Match rows[MaxCards];
+    int count = 0;
+    int total = 0;
+    Query suggestion;
 
-inline int alphabetical(const char* a, const char* b, bool prefix = false) {
-    while (*a && *b && lower(*a) == lower(*b)) { ++a; ++b; }
-    if (prefix && !*b) return 0;
-    return static_cast<unsigned char>(lower(*a)) - static_cast<unsigned char>(lower(*b));
-}
+    void clear() {
+        count = 0;
+        total = 0;
+        suggestion.text[0] = 0;
+    }
 
-inline bool whitespace(char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; }
+    void add(const Item* card, double score) {
+        rows[count].item = card;
+        rows[count].score = score;
+        count++;
+        total = count;
+    }
+};
 
-// Accepts whole minutes for inclusive time filters.
-bool parseMinutes(const char* text, int& minutes);
-bool parseItem(const char* line, Item& item);
+bool whitespace(char c);
+char lower(char c);
+int alphabetical(const char a[], const char b[], bool prefix = false);
+bool parseMinutes(const char text[], int& minutes);
+bool parseItem(const char line[], Item& card);
+bool hasTag(const Item& card, const char tag[]);

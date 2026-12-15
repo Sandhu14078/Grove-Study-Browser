@@ -23,10 +23,10 @@ class AppGUI {
     Screen screen_ = Discover;
     Mode mode_ = Alphabetical;
     Focus focus_ = SearchField;
-    ui::TextBox<QueryCapacity> query_;
-    ui::TextBox<QueryCapacity> prefix_;
-    ui::TextBox<16> minimum_;
-    ui::TextBox<16> maximum_;
+    ui::TextBox query_;
+    ui::TextBox prefix_;
+    ui::TextBox minimum_;
+    ui::TextBox maximum_;
     Results searchResults_;
     Results preview_;
     Results catalogResults_;
@@ -38,7 +38,7 @@ class AppGUI {
     const StructureMap* map_ = nullptr;
     int anchor_ = 0;
     int visible_[12]{};
-    ui::TextBox<QueryCapacity> mapInput_;
+    ui::TextBox mapInput_;
     void refreshMap();
     void runMap();
     void mapClick(sf::Vector2f mouse);
@@ -73,6 +73,6 @@ class AppGUI {
     void render();
 
 public:
-    explicit AppGUI(SearchEngine& engine) : engine_(engine) {}
+    AppGUI(SearchEngine& engine) : engine_(engine) {}
     int run(const char* regularFont, const char* boldFont);
 };
